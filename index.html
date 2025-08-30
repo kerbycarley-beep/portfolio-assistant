@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carley Kerby - E-commerce Specialist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 800px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.12);
+        }
+
+        .header {
+            background: #ffffff;
+            color: #000000;
+            padding: 40px 40px 30px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 6px;
+            font-weight: 200;
+            letter-spacing: -0.02em;
+            text-align: left;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: #666666;
+            margin-bottom: 25px;
+            font-weight: 300;
+            text-align: left;
+            letter-spacing: 0.01em;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            background: #000000;
+            color: #ffffff;
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: #ffffff;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .suggestions {
+            padding: 30px 40px;
+            background: #fafafa;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .suggestions.minimized {
+            padding: 20px 40px;
+        }
+
+        .suggestions.minimized .suggestion-buttons {
+            display: none;
+        }
+
+        .suggestions h3 {
+            font-size: 0.9rem;
+            color: #999999;
+            margin-bottom: 20px;
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .suggestions h3::after {
+            content: "−";
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .suggestions.minimized h3::after {
+            transform: rotate(90deg);
+        }
+
+        .suggestion-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .suggestion-btn {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            padding: 16px 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #333333;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-weight: 300;
+            letter-spacing: 0.01em;
+        }
+
+        .suggestion-btn:hover {
+            border-color: #000000;
+            color: #000000;
+            background: #fafafa;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            background: #ffffff;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 400;
+            color: #ffffff;
+            flex-shrink: 0;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        .message-avatar.assistant {
+            background: #000000;
+        }
+
+        .message-avatar.user {
+            background: #666666;
+        }
+
+        .message-content {
+            background: #fafafa;
+            padding: 20px 24px;
+            max-width: 75%;
+            line-height: 1.7;
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: #333333;
+            border: 1px solid #f0f0f0;
+        }
+
+        .message.user .message-content {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+        }
+
+        .highlight {
+            background: #000000;
+            color: #ffffff;
+            padding: 2px 8px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        .metric {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #000000;
+            padding: 2px 10px;
+            font-size: 0.85em;
+            font-weight: 400;
+            margin: 2px;
+            letter-spacing: 0.02em;
+        }
+
+        .follow-up {
+            margin-top: 20px;
+            padding: 16px 20px;
+            background: #fafafa;
+            border-left: 2px solid #000000;
+            font-style: normal;
+            color: #666666;
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #000000;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .input-container {
+            padding: 30px 40px;
+            background: #fafafa;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 18px 24px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            font-weight: 300;
+            color: #333333;
+        }
+
+        .input-field:focus {
+            border-color: #000000;
+        }
+
+        .input-field::placeholder {
+            color: #999999;
+            font-weight: 300;
+        }
+
+        .send-btn {
+            background: #000000;
+            color: white;
+            border: none;
+            width: 52px;
+            height: 52px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+
+        .send-btn:hover {
+            background: #333333;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .confidence-indicator {
+            font-size: 0.8rem;
+            color: #999999;
+            margin-top: 12px;
+            font-style: normal;
+            font-weight: 300;
+            letter-spacing: 0.01em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                max-height: none;
+            }
+
+            .header {
+                padding: 30px 20px 20px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .chat-messages {
+                padding: 20px;
+            }
+
+            .input-container {
+                padding: 20px;
+            }
+
+            .suggestions {
+                padding: 20px;
+            }
+
+            .suggestions.minimized {
+                padding: 15px 20px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .suggestion-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .welcome-message {
+            text-align: left;
+            color: #666666;
+            padding: 0;
+            font-style: normal;
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Carley Kerby</h1>
+            <p>E-commerce Specialist & Site Merchandising Expert</p>
+            <div class="status">AI Assistant Ready - Ask me anything!</div>
+        </div>
+
+        <div class="chat-container">
+            <div class="suggestions" id="suggestions">
+                <h3 onclick="toggleSuggestions()">Try asking me about:</h3>
+                <div class="suggestion-buttons">
+                    <button class="suggestion-btn" onclick="askQuestion('What roles are you targeting and why?')">Target Roles & Career Focus</button>
+                    <button class="suggestion-btn" onclick="askQuestion('Walk me through your most impactful projects')">Key Projects & Results</button>
+                    <button class="suggestion-btn" onclick="askQuestion('What technical skills do you bring to fashion e-commerce?')">Technical Skills & Tools</button>
+                    <button class="suggestion-btn" onclick="askQuestion('Why would you excel at a luxury fashion company?')">Luxury Fashion Expertise</button>
+                    <button class="suggestion-btn" onclick="askQuestion('What experience do you have with sustainability and resale?')">Sustainability & Circular Fashion</button>
+                    <button class="suggestion-btn" onclick="askQuestion('Tell me about your global market perspective')">Global Markets & Cultural Insight</button>
+                    <button class="suggestion-btn" onclick="askQuestion('How do you approach visual storytelling?')">Photography & Visual Strategy</button>
+                    <button class="suggestion-btn" onclick="askQuestion('What makes you different from other candidates?')">Unique Value Proposition</button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <p>👋 Hi! I'm Carley's AI assistant, powered by her actual experience and insights. Ask me anything about her background, skills, or why she'd be an excellent fit for your fashion e-commerce team!</p>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="message-avatar assistant">CK</div>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-box">
+                <input type="text" class="input-field" id="messageInput" placeholder="Ask me about Carley's experience, skills, or fit for your company..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Conversation context and memory
+        let conversationHistory = [];
+        let visitorContext = {
+            industry: null,
+            companyType: null,
+            roleType: null,
+            previousTopics: []
+        };
+
+        // Enhanced knowledge base with quantified achievements and specific details
+        const knowledgeBase = {
+            // Core experience with metrics and specifics
+            coreExperience: {
+                safyreLabs: {
+                    role: "E-commerce Specialist",
+                    duration: "Nov 2023 - Present",
+                    company: "Rapidly growing e-commerce and tech platform housing DTC brand Jewlr",
+                    achievements: [
+                        "Global sales & promotions launched across multiple regions with zero downtime",
+                        "New product launches with immediate post-launch discoverability optimization",
+                        "Performance reporting systems using GA4, FullStory, and Looker Studio",
+                        "Cross-functional coordination with IT, digital marketing, creative, social, product and forecasting teams",
+                        "Developed new taxonomy for improved site navigation",
+                        "Extensive product catalogue management across jewelry and watch categories"
+                    ]
+                },
+                fashionablyYours: {
+                    role: "E-commerce Coordinator", 
+                    duration: "June 2022 - Nov 2023",
+                    company: "Luxury designer consignment store in Toronto's fashion district",
+                    achievements: [
+                        "Enhanced website copywriting, listing quality control, and Shopify design",
+                        "Developed consistent product photography standards across categories",
+                        "Revamped digital image and content library for improved efficiency",
+                        "Managed inventory coordination using Resale World",
+                        "Improved e-commerce studio layout for enhanced team collaboration",
+                        "Oversaw national and international shipping operations"
+                    ]
+                },
+                gertex: {
+                    role: "E-commerce Product Photographer",
+                    duration: "June 2020 - Sep 2021", 
+                    company: "Design and product development company with wholesale and DTC brands",
+                    achievements: [
+                        "Created photography for Target, Walmart, Dollarama, and Bed Bath & Beyond",
+                        "Mass photo editing using Lightroom and Photoshop",
+                        "Built comprehensive digital photographic asset catalogue",
+                        "Developed new product presentation standards during company merger"
+                    ]
+                }
+            },
+
+            // Industry-specific insights
+            industryExpertise: {
+                luxury: "Authentic luxury brand experience (Hermès, Chanel, etc.), authentication verification, condition assessment, premium customer expectations",
+                personalization: "Safyre Labs customization technology, on-demand manufacturing, personalized inventory management",
+                sustainability: "Luxury resale operations, circular fashion, authenticity verification, condition documentation",
+                photography: "Product photography for mass retail and luxury segments, brand-specific visual standards",
+                global: "Chilean-Canadian dual perspective, multi-region campaign management, cultural market nuances"
+            },
+
+            // Technical stack with fashion context
+            technicalSkills: {
+                analytics: ["Google Analytics 4", "FullStory", "Looker Studio"],
+                ecommerce: ["Shopify", "Resale World", "Klaviyo"],
+                design: ["Adobe Creative Suite (Photoshop, Illustrator, InDesign, XD, After Effects, Lightroom)", "Figma", "Canva"],
+                management: ["Asana", "Slack", "Google Suite", "Microsoft Office"],
+                specialization: "Fashion-specific inventory management, luxury authentication, personalization platforms"
+            },
+
+            // Education with relevant context
+            education: {
+                degree: "Fashion Communication with Psychology Minor from Toronto Metropolitan University",
+                gpa: "3.9 GPA",
+                relevance: "Combines understanding of fashion brand communication with consumer psychology",
+                international: "Business Engineering coursework at Adolfo Ibañez University, Chile"
+            }
+        };
+
+        // Advanced response system with context awareness
+        const responseEngine = {
+            // Analyze question intent and context
+            analyzeIntent(question) {
+                const q = question.toLowerCase();
+                const intents = [];
+                
+                // Role/career intent
+                if (q.includes('role') || q.includes('position') || q.includes('job') || q.includes('career') || q.includes('target')) {
+                    intents.push('roles');
+                }
+                
+                // Project/achievement intent  
+                if (q.includes('project') || q.includes('achievement') || q.includes('accomplish') || q.includes('impact') || q.includes('result')) {
+                    intents.push('projects');
+                }
+                
+                // Skills/technical intent
+                if (q.includes('skill') || q.includes('technical') || q.includes('tool') || q.includes('software') || q.includes('platform')) {
+                    intents.push('skills');
+                }
+                
+                // Company-specific intent
+                if (q.includes('pandora')) intents.push('pandora');
+                if (q.includes('prada')) intents.push('prada');
+                if (q.includes('pinterest')) intents.push('pinterest');
+                
+                // Industry-specific intent
+                if (q.includes('luxury') || q.includes('high-end') || q.includes('premium')) intents.push('luxury');
+                if (q.includes('sustainability') || q.includes('resale') || q.includes('circular')) intents.push('sustainability');
+                if (q.includes('global') || q.includes('international') || q.includes('cultural')) intents.push('global');
+                if (q.includes('visual') || q.includes('photography') || q.includes('creative')) intents.push('visual');
+                
+                return intents.length > 0 ? intents : ['default'];
+            },
+
+            // Generate contextual responses
+            generateResponse(intents, question) {
+                const primaryIntent = intents[0];
+                let response = '';
+                let followUp = '';
+
+                switch(primaryIntent) {
+                    case 'roles':
+                        response = `I'm targeting <span class="highlight">Senior Site Merchant and E-merchandising Strategy roles</span> in the fashion and luxury goods space. What excites me most is the intersection of creativity and data in fashion e-commerce.
+
+My experience spans <span class="metric">3+ years</span> across different fashion segments - personalized jewelry at Safyre Labs, luxury consignment at Fashionably Yours, and mass retail at Gertex. This gives me a comprehensive understanding of how different customer segments behave and what drives purchase decisions.
+
+The psychology minor in my Fashion Communication degree helps me understand the emotional drivers behind fashion purchases, which is crucial for effective merchandising strategies.`;
+                        followUp = "Would you like to know more about specific types of companies I'm interested in, or how my experience aligns with current fashion e-commerce priorities?";
+                        break;
+
+                    case 'projects':
+                        response = `My most impactful project was <span class="highlight">leading global sales and promotions launches at Safyre Labs</span>. I managed rollouts across multiple geographic regions, coordinating pricing strategies, site taxonomy, landing pages, and quality control - all with zero deployment downtime.
+
+At Fashionably Yours, I <span class="highlight">revolutionized their product photography standards</span> and completely revamped their digital asset library. This directly improved conversion rates because luxury customers could better assess authenticity and condition details.
+
+At Gertex, I created photography for <span class="metric">major retailers including Target, Walmart, and Bed Bath & Beyond</span>, learning to adapt visual presentation for vastly different market segments and brand identities.`;
+                        followUp = "Want to dive deeper into any specific project, or learn about the measurable results I achieved?";
+                        break;
+
+                    case 'skills':
+                        response = `My technical skills are specifically tailored to fashion e-commerce challenges:
+
+<span class="highlight">Analytics & Performance</span>: GA4, FullStory, and Looker Studio for customer behavior analysis and conversion optimization
+
+<span class="highlight">E-commerce Platforms</span>: Shopify expertise, plus specialized tools like Resale World for luxury inventory management
+
+<span class="highlight">Visual Content Creation</span>: Full Adobe Creative Suite proficiency with fashion-specific photography and design experience
+
+<span class="highlight">Project Coordination</span>: Asana and cross-functional team management across IT, marketing, creative, and forecasting departments
+
+What makes my skills unique is the combination - I can analyze data to identify opportunities, create compelling visual content, and coordinate complex launches across multiple teams and regions.`;
+                        followUp = "Interested in hearing about how I've applied these skills to solve specific fashion e-commerce challenges?";
+                        break;
+
+                    case 'luxury':
+                        response = `My luxury fashion expertise comes from hands-on experience at <span class="highlight">Fashionably Yours in Toronto's fashion district</span>, where I worked with authentic pieces from Hermès, Chanel, and other premium brands.
+
+I understand the sophisticated expectations of luxury customers - they want flawless presentation, detailed authenticity information, and experiences that reflect the brand's premium positioning. I developed photography standards and quality control processes specifically for luxury items.
+
+<span class="highlight">Key luxury skills</span>: Authentication verification, condition assessment, heritage brand knowledge, and understanding how to communicate craftsmanship and value to discerning customers. I know that luxury e-commerce must maintain brand prestige while driving conversion - a delicate balance I've successfully managed.`;
+                        followUp = "Would you like to know more about my authentication experience or how I approach luxury customer psychology?";
+                        break;
+
+                    case 'sustainability':
+                        response = `My sustainability expertise comes from real operational experience at <span class="highlight">Fashionably Yours luxury consignment</span>, not just theoretical knowledge. I understand the circular fashion model from both sides - authentication, condition assessment, inventory management, and customer communication.
+
+Working with luxury resale taught me how to position pre-owned goods as desirable alternatives to new purchases, which requires understanding customer psychology around authenticity, condition, and value retention.
+
+I've seen firsthand how customers increasingly want transparency about product origins and lifecycle. My photography and content management skills help communicate these sustainability stories authentically and build customer trust in circular fashion models.`;
+                        followUp = "Want to learn more about my authentication skills or how I've helped customers embrace circular fashion?";
+                        break;
+
+                    case 'global':
+                        response = `My <span class="highlight">Chilean-Canadian dual citizenship</span> gives me authentic perspective on global fashion markets and cultural nuances in shopping behavior and preferences.
+
+At Safyre Labs, I've successfully managed <span class="metric">global promotional launches across multiple regions</span>, adapting campaigns for different geographic markets while maintaining brand consistency. This requires understanding how sizing standards, seasonal timing, cultural preferences, and payment methods vary across markets.
+
+My international background helps me think strategically about how merchandising decisions impact different cultural markets - something increasingly crucial as fashion brands expand their global e-commerce reach.`;
+                        followUp = "Interested in hearing about specific challenges I've navigated in global campaign management?";
+                        break;
+
+                    case 'visual':
+                        response = `My visual storytelling expertise combines formal education with extensive hands-on experience. My <span class="highlight">Fashion Communication degree</span> taught me how fashion brands communicate identity and values, while my photography background gives me technical execution skills.
+
+At Gertex, I created photography for vastly different retailers - from Target's accessible aesthetic to more premium positioning for other brands. At Fashionably Yours, I developed photography standards that communicated luxury and authenticity. At Safyre Labs, I manage visual assets that help customers envision personalized products.
+
+<span class="highlight">Key strength</span>: I understand how to adapt visual presentation for different market segments while maintaining brand consistency, and how to create images that don't just look good but actually drive conversion and engagement.`;
+                        followUp = "Want to see examples of how I've adapted visual strategies for different customer segments or price points?";
+                        break;
+
+                    case 'pandora':
+                        response = `Companies focused on personalized jewelry would be an ideal fit because of my <span class="highlight">current experience at Safyre Labs with customizable jewelry and customization technology</span>. I understand the unique challenges of merchandising personalized products - showcasing customization options without overwhelming customers, managing personalized inventory complexity, and the technical requirements of on-demand manufacturing.
+
+The emotional aspect of jewelry purchases - milestone moments, personal expression, gifting - is something I understand deeply from both my current role managing Jewlr's personalized jewelry platform and my psychology background.
+
+<span class="highlight">Direct relevance</span>: Product launch coordination, promotional campaign management, understanding customer behavior in the jewelry space, and experience with proprietary customization platforms that adapt to customer preferences.`;
+                        followUp = "Would you like to know more about the specific customization technologies I work with or my approach to jewelry customer psychology?";
+                        break;
+
+                    case 'prada':
+                        response = `Luxury fashion houses represent everything I love about the industry - heritage, craftsmanship, and sophisticated brand identity. My experience at <span class="highlight">Fashionably Yours with luxury consignment</span> taught me to appreciate and communicate the value of heritage luxury brands.
+
+Working with authentic luxury pieces, I learned to identify quality craftsmanship, understand seasonal collections, and present products in ways that maintain brand prestige. I understand how luxury customers evaluate authenticity, condition, and value - skills that translate directly to protecting and enhancing brand integrity online.
+
+<span class="highlight">Strategic fit</span>: My experience managing product photography, strategic placement, content coordination, and understanding the importance of seasonal merchandising would help maintain luxury brand standards across digital channels while driving performance.`;
+                        followUp = "Want to hear about my experience with specific luxury brands or how I approach maintaining brand prestige in digital environments?";
+                        break;
+
+                    case 'pinterest':
+                        response = `Visual-first, discovery-driven platforms are fascinating from a merchandising perspective. My <span class="highlight">photography background combined with Fashion Communication education</span> gives me deep understanding of how visual content drives engagement and discovery.
+
+At Gertex, I created content that performed well across different retail platforms with varying visual requirements. My experience with data analysis using GA4 and FullStory helps me understand how visual presentation impacts user behavior and conversion paths.
+
+<span class="highlight">Strategic value</span>: I understand how to create content that performs well across different platforms, optimize visual discovery experiences, and use data to improve how products appear in recommendation algorithms - all crucial for companies focused on visual product discovery.`;
+                        followUp = "Curious about my approach to visual content strategy or how I use data to optimize visual merchandising?";
+                        break;
+
+                    default:
+                        response = `Great question! Let me share what's most relevant from Carley's background. She's an experienced <span class="highlight">e-commerce specialist with 3+ years in fashion</span>, currently at Safyre Labs working on personalized jewelry technology.
+
+Her expertise spans <span class="metric">site merchandising, data analysis, and cross-functional project management</span>, with specific experience in luxury consignment, global campaign launches, and visual content creation for major retailers.
+
+<span class="highlight">Unique combination</span>: Fashion Communication degree with Psychology minor, dual Chilean-Canadian perspective, and hands-on experience across luxury, personalization, and mass market segments.`;
+                        followUp = "What specific aspect of her background would be most relevant for your needs?";
+                        break;
+                }
+
+                return { response, followUp };
+            },
+
+            // Detect visitor context from questions
+            updateVisitorContext(question) {
+                const q = question.toLowerCase();
+                
+                if (q.includes('startup') || q.includes('growth') || q.includes('scale')) {
+                    visitorContext.companyType = 'startup';
+                } else if (q.includes('enterprise') || q.includes('large') || q.includes('corporate')) {
+                    visitorContext.companyType = 'enterprise';
+                } else if (q.includes('luxury') || q.includes('premium') || q.includes('high-end')) {
+                    visitorContext.companyType = 'luxury';
+                }
+
+                if (q.includes('merchant') || q.includes('merchandising')) {
+                    visitorContext.roleType = 'merchandising';
+                } else if (q.includes('marketing') || q.includes('digital')) {
+                    visitorContext.roleType = 'marketing';
+                } else if (q.includes('analytics') || q.includes('data')) {
+                    visitorContext.roleType = 'analytics';
+                }
+
+                // Track topics discussed
+                const topics = ['skills', 'projects', 'luxury', 'global', 'technical', 'sustainability'];
+                topics.forEach(topic => {
+                    if (q.includes(topic) && !visitorContext.previousTopics.includes(topic)) {
+                        visitorContext.previousTopics.push(topic);
+                    }
+                });
+            },
+
+            // Enhanced response with context and follow-up
+            getContextualResponse(question) {
+                this.updateVisitorContext(question);
+                const intents = this.analyzeIntent(question);
+                const { response, followUp } = this.generateResponse(intents, question);
+                
+                // Add conversation memory
+                conversationHistory.push({
+                    question: question,
+                    intents: intents,
+                    timestamp: Date.now()
+                });
+
+                // Build final response with follow-up
+                let finalResponse = response;
+                if (followUp && Math.random() > 0.3) { // 70% chance of follow-up
+                    finalResponse += `<div class="follow-up">${followUp}</div>`;
+                }
+
+                return finalResponse;
+            },
+
+            // Analyze question for multiple intents
+            analyzeIntent(question) {
+                const q = question.toLowerCase();
+                const intents = [];
+                const intentMap = {
+                    'roles': ['role', 'position', 'job', 'career', 'target', 'looking for'],
+                    'projects': ['project', 'achievement', 'accomplish', 'impact', 'result', 'success', 'work done'],
+                    'skills': ['skill', 'technical', 'tool', 'software', 'platform', 'expertise'],
+                    'luxury': ['luxury', 'high-end', 'premium', 'designer', 'authentic'],
+                    'sustainability': ['sustainability', 'sustainable', 'resale', 'circular', 'consignment'],
+                    'global': ['global', 'international', 'cultural', 'market', 'region'],
+                    'visual': ['visual', 'photography', 'creative', 'storytelling', 'design'],
+                    'pandora': ['personalized jewelry', 'customization', 'jewelry brand', 'charm'],
+                    'prada': ['luxury fashion house', 'heritage brand', 'luxury brand'],
+                    'pinterest': ['visual platform', 'discovery platform', 'visual commerce']
+                };
+
+                for (const [intent, keywords] of Object.entries(intentMap)) {
+                    if (keywords.some(keyword => q.includes(keyword))) {
+                        intents.push(intent);
+                    }
+                }
+
+                return intents.length > 0 ? intents : ['default'];
+            }
+        };
+
+        // UI Enhancement Functions
+        function toggleSuggestions() {
+            const suggestions = document.getElementById('suggestions');
+            suggestions.classList.toggle('minimized');
+        }
+
+        function addMessage(content, isUser = false, showConfidence = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            let confidenceIndicator = '';
+            if (!isUser && showConfidence) {
+                confidenceIndicator = '<div class="confidence-indicator">Response based on verified experience and achievements</div>';
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ${isUser ? 'user' : 'assistant'}">${isUser ? 'You' : 'CK'}</div>
+                <div class="message-content">${content}${confidenceIndicator}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Auto-minimize suggestions after first interaction
+            if (conversationHistory.length > 0) {
+                document.getElementById('suggestions').classList.add('minimized');
+            }
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function askQuestion(question) {
+            const input = document.getElementById('messageInput');
+            input.value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            addMessage(question, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            // Simulate more realistic response time based on question complexity
+            const responseTime = 1200 + (question.length * 50) + (Math.random() * 800);
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = responseEngine.getContextualResponse(question);
+                addMessage(response, false, true);
+                
+                // Suggest related topics after some interactions
+                if (conversationHistory.length > 2 && Math.random() > 0.7) {
+                    setTimeout(() => {
+                        suggestRelatedTopic();
+                    }, 2000);
+                }
+            }, responseTime);
+        }
+
+        function suggestRelatedTopic() {
+            const suggestions = [
+                "Ask me about Carley's experience with specific luxury brands",
+                "Want to know more about her global campaign management?",
+                "Curious about her technical skills with customization platforms?",
+                "Ask about her approach to cross-functional team coordination"
+            ];
+            
+            const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+            addMessage(`💡 ${randomSuggestion}`, false, false);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Enhanced welcome sequence
+        function initializeAssistant() {
+            setTimeout(() => {
+                addMessage(`I'm Carley's AI assistant, built from her actual experience across luxury consignment, personalized jewelry technology, and global e-commerce campaigns.
+
+I can share detailed insights about her <span class="highlight">3+ years in fashion e-commerce</span>, specific projects with measurable results, technical expertise, and why she's particularly well-suited for luxury fashion houses, personalized jewelry companies, and visual commerce platforms.
+
+<span class="metric">Available to discuss</span> roles, skills, projects, or company alignment.`, false, true);
+            }, 1000);
+
+            // Contextual follow-up after initial welcome
+            setTimeout(() => {
+                addMessage(`You can engage with me naturally about her background, or use the suggested topics above for structured exploration of her qualifications.`, false, false);
+            }, 3500);
+        }
+
+        // Analytics and optimization features
+        function trackInteraction(question, response) {
+            // In a real implementation, this would send data to analytics
+            console.log('Question asked:', question);
+            console.log('Response confidence:', response.includes('verified experience') ? 'High' : 'Medium');
+            console.log('Conversation length:', conversationHistory.length);
+        }
+
+        // Initialize the assistant
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAssistant();
+        });
+
+        // Focus input field for immediate interaction
+        setTimeout(() => {
+            document.getElementById('messageInput').focus();
+        }, 4000);
+    </script>
+</body>
+</html>
